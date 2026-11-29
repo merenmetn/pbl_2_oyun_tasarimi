@@ -290,6 +290,43 @@ namespace pbl2_deneme
 
             cx = nx; cy = ny; cz = nz;
         }
+        static void BuildView()
+        {
+            // 1) Boardu viewa kopyala 
+            for (int x = 0; x < board.GetLength(0); x++)
+            {
+                for (int y = 0; y < board.GetLength(1); y++)
+                {
+                    for (int z = 0; z < board.GetLength(2); z++)
+                    {
+                        view[x, y, z] = board[x, y, z];
+                    }
+                }
+            }
+
+            // 2) Cursor küplerini cx cy cz kadar kaydırıp üstüne yaz
+            for (int x = 0; x < cursor.GetLength(0); x++)
+            {
+                for (int y = 0; y < cursor.GetLength(1); y++)
+                {
+                    for (int z = 0; z < cursor.GetLength(2); z++)
+                    {
+                        if (cursor[x, y, z] != 0)
+                        {
+                            int bx = cx + x, by = cy + y, bz = cz + z;   // küpün Boarddaki yeri
+
+                            bool inside = bx < view.GetLength(0) && by < view.GetLength(1) && bz < view.GetLength(2);
+                            if (inside)
+                            {
+                                if (view[bx, by, bz] != 0) view[bx, by, bz] = -1;   // çakışma
+                                else view[bx, by, bz] = cursor[x, y, z];            // boş yer
+                            }
+                            // inside değilse küp Board dışında çizilmez
+                        }
+                    }
+                }
+            }
+        }
 
         static void Place()
         {
@@ -367,7 +404,8 @@ namespace pbl2_deneme
             Console.WindowHeight = 58;
 
             Console.CursorVisible = false;
-  
+            Pieces();
+
             while (true)
             {
        
@@ -431,7 +469,8 @@ namespace pbl2_deneme
 
 
             }
-
+            Console.Clear();   // her turda ekranı temizle 
+            BuildView();       // board  cursor birleşik görünümü hazırla
 
             Console.ReadLine();
         }

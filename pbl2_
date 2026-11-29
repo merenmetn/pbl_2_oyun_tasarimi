@@ -408,7 +408,8 @@ namespace pbl2_deneme
 
             while (true)
             {
-       
+                Console.Clear();   // her turda ekranı temizle 
+                BuildView();       // board  cursor birleşik görünümü hazırla
                 Console.SetCursorPosition(0, 29);
                 Console.Write("=======================================================================================================================================");
 
@@ -469,8 +470,7 @@ namespace pbl2_deneme
 
 
             }
-            Console.Clear();   // her turda ekranı temizle 
-            BuildView();       // board  cursor birleşik görünümü hazırla
+
 
             Console.ReadLine();
         }

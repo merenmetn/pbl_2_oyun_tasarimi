@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Dynamic;
 using System.IO;
 using System.Linq;
-using System.Runtime.ConstrainedExecution;
+using System.Runtime.ConstrainedExecution;      //KULLANILMAYAN USİNGLER SİLİNECEK 
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,24 +11,25 @@ namespace pbl2_deneme
 {
     internal class Program
     {
-        static int[,,] board = new int[5, 5, 5]; //0 sa boş 1 ise dolu
-        static int[,,] puzzle = new int[5, 5, 5]; //0 sa boş 1 ise dolu
-        static int[,,] cursor = new int[3, 3, 3]; //0 sa boş 1 ise dolu]
-        
+        static int[,,] board = new int[5, 5, 5]; //0 sa boş 1-7=0 hücredeki parçenin numarasi
+        static int[,,] puzzle = new int[5, 5, 5]; //0 sa boş 1-7=0 hücredeki parçanın numarasi
+        static int[,,] cursor = new int[3, 3, 3]; //0 sa boş 1-7=0 hücredeki parçanın numarasi
+
 
         static int pieceNumber = 0;
-        static int boardColumn3D = 2, boardLine3D = 27;            
-        static int boardColumn2D = 46, boardLine2D = 2;       
-        static int puzzleColumn3D = 2, puzzleLine3D = 56;               
-        static int puzzleColumn2D = 46, puzzleLine2D = 31;          
-        static int cursorColumn3D = 65, cursorLine3D = 27;            
-        static int cursorColumn2D = 112, cursorLine2D = 27;          
+        static int boardColumn3D = 2, boardLine3D = 27;
+        static int boardColumn2D = 46, boardLine2D = 2;
+        static int puzzleColumn3D = 2, puzzleLine3D = 56;
+        static int puzzleColumn2D = 46, puzzleLine2D = 31;
+        static int cursorColumn3D = 65, cursorLine3D = 27;
+        static int cursorColumn2D = 112, cursorLine2D = 27;
         static int pieceInfoColumn = 84, pieceInfoLine = 20;
         static int[] piecePlaced = new int[7];
-        static int curPiece = 0; // aktif seçili parça. değişken
-        static int curPieceX = 0, curPieceY = 0;
+        static int curPiece = 1;                   // aktif parça (1-7), oyun 1 ile başlıyor
+        static int cx = 0, cy = 0, cz = 0;         // cursor'ın Board'daki HÜCRE konumu
+        static int[,,] view = new int[5, 5, 5];   // board + cursor birleşik görünümü (çizilen dizi)
 
-      
+
         static void Board3D()
         {
             Console.SetCursorPosition(12, 2);
@@ -49,17 +50,21 @@ namespace pbl2_deneme
                 }
             }
 
-            for (int z = board.GetLength(2) - 1; z >= 0; z--) // arkadan öne doğru yazdırma.
+            for (int z = view.GetLength(2) - 1; z >= 0; z--) // arkadan öne doğru yazdırma.
             {
-                for (int y = 0; y < board.GetLength(1); y++) // aşağıdan yukarıya doğru yazdırma.
+                for (int y = 0; y < view.GetLength(1); y++) // aşağıdan yukarıya doğru yazdırma.
                 {
-                    for (int x = 0; x < board.GetLength(0); x++) // soldan sağa doğru yazdırma.
+                    for (int x = 0; x < view.GetLength(0); x++) // soldan sağa doğru yazdırma.
                     {
-                        if (board[x, y, z] != 0)
+                        if (view[x, y, z] != 0)
                         {
-                            // yan yana küp yazarken x ekseninde 6 birim öteleniyor arka arkaya(z) yazarken ise x ekseninde 2 birim artarken y ekseninde 2 birimyukarı çıkıyor  
-                            //yani y si 2 azalıyor üst üste küp yazarken ise y si 3 birim değişiyor ve koordinatları tam oturtmak için baştatanımladığım boardColumn ve boardLine dan yararlanıyorum.
-                            Cube(board[x, y, z], boardColumn3D + (6 * x) + (2 * z), boardLine3D - (3 * y) - (2 * z)); 
+                            // yan yana küp yazarken x ekseninde 6 birim öteleniyor
+                            // arka arkaya(z) yazarken ise x ekseninde 2 birim artıyo
+                            // y ekseninde 2 birimyukarı çıkıyor  
+
+                            //yani y si 2 azalıyor üst üste küp yazarken ise y si 3 birim değişiyor ve koordinatları tam oturtmak için başta tanımladığım boardColumn ve boardLine dan yararlanıyorum.
+
+                            Cube(view[x, y, z], boardColumn3D + (6 * x) + (2 * z), boardLine3D - (3 * y) - (2 * z));
                         }
                     }
                 }
@@ -68,24 +73,24 @@ namespace pbl2_deneme
             Console.ForegroundColor = ConsoleColor.White;
 
         }
-         
+
         static void Board2D()
         {
-            for (int z = 0; z < 5; z++) 
+            for (int z = 0; z < 5; z++)
             {
-                for (int y = 4; y >= 0; y--) 
+                for (int y = 4; y >= 0; y--)
                 {
-                    Console.SetCursorPosition(50 + (8 * y), 2 + (4 - z));
-                    for (int x = 0; x < 5; x++) 
+                    Console.SetCursorPosition(50 + (8 * y), 2 + (4 - z)); 
+                    for (int x = 0; x < 5; x++)
                     {
-                        if (board[x, z, y] == 0)
+                        if (view[x, z, y] == 0)
                         {
                             Console.ForegroundColor = ConsoleColor.White;
                             Console.Write(".");
                         }
                         else
                         {
-                            Console.Write(board[x, z, y]);
+                            Console.Write(view[x, z, y]);               //[x,z,y] şeklinde tanımlanmış buraya bir bakalım
                         }
                     }
                 }
@@ -141,7 +146,7 @@ namespace pbl2_deneme
         {
             Console.SetCursorPosition(71, 12);
             Console.Write(".");
-            Console.SetCursorPosition(89 ,12);
+            Console.SetCursorPosition(89, 12);
             Console.Write(".");
             Console.SetCursorPosition(65, 18);
             Console.Write(".");
@@ -202,15 +207,15 @@ namespace pbl2_deneme
             Console.SetCursorPosition(110, 12);
             Console.WriteLine("Piece:{0}", curPiece);
             Console.SetCursorPosition(110, 13);
-            Console.WriteLine("x: "  );
+            Console.WriteLine("x: " + cx);
             Console.SetCursorPosition(110, 14);
-            Console.WriteLine("y: "  );
+            Console.WriteLine("y: " + cy);
             Console.SetCursorPosition(110, 15);
-            Console.WriteLine("z: "  );
+            Console.WriteLine("z: " + cz);
             Console.SetCursorPosition(110, 16);
-            Console.WriteLine("coll: "  );
+            Console.WriteLine("coll: ");
             Console.SetCursorPosition(110, 17);
-            Console.WriteLine("cube: 0/" + curPiece);
+            Console.WriteLine($"cube: 0/" + curPiece);
 
             Console.SetCursorPosition(123, 12);
             Console.WriteLine("Pieces:");
@@ -229,15 +234,21 @@ namespace pbl2_deneme
             Console.SetCursorPosition(125, 19);
             Console.WriteLine("7:" + piecePlaced[6]);
         }
+        static void KeepInside()
+        {
+            cx = Math.Min(cx, board.GetLength(0) - 1 - PieceMax(0));
+            cy = Math.Min(cy, board.GetLength(1) - 1 - PieceMax(1));
+            cz = Math.Min(cz, board.GetLength(2) - 1 - PieceMax(2));
+        }
 
         static void ChangeCurrentPiece(int direction)
         {
             curPiece += direction;
 
-            if (curPiece < 1) { curPiece = 7;}
-            if (curPiece > 7) { curPiece = 1;}
+            if (curPiece < 1) { curPiece = 7; }
+            if (curPiece > 7) { curPiece = 1; }
 
-            Console.Clear();
+
 
             for (int x = 0; x < 3; x++)
             {
@@ -246,92 +257,161 @@ namespace pbl2_deneme
                     for (int z = 0; z < 3; z++)
                     {
                         cursor[x, y, z] = 0;
-                        board [x, y, z] = 0;
+
                     }
                 }
             }
 
             Pieces();
+            KeepInside();
         }
         static void Pieces()
         {
             switch (curPiece)
             {
-                case 1: { cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; cursor[0, 1, 0] = curPiece;
-                          board [0, 0, 0] = curPiece; board [1, 0, 0] = curPiece; board [0, 1, 0] = curPiece; } break;
-                case 2: { cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; cursor[2, 0, 0] = curPiece; cursor[0, 1, 0] = curPiece;
-                          board [0, 0, 0] = curPiece; board [1, 0, 0] = curPiece; board [2, 0, 0] = curPiece; board [0, 1, 0] = curPiece; } break;
-                case 3: { cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; cursor[2, 0, 0] = curPiece; cursor[1, 1, 0] = curPiece;
-                          board [0, 0, 0] = curPiece; board [1, 0, 0] = curPiece; board [2, 0, 0] = curPiece; board [1, 1, 0] = curPiece; } break;
+                case 1: cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; cursor[0, 1, 0] = curPiece; break;
+                case 2:
+                    cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; 
+                    cursor[2, 0, 0] = curPiece; cursor[0, 1, 0] = curPiece; 
+                    break;
+                case 3:
+                    cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; 
+                    cursor[2, 0, 0] = curPiece; cursor[1, 1, 0] = curPiece; 
+                    break;
+                case 4:
+                    cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; 
+                    cursor[1, 1, 0] = curPiece;cursor[2, 1, 0] = curPiece; 
+                    break;
+                case 5:
+                    cursor[0, 0, 0] = curPiece; cursor[0, 1, 0] = curPiece; 
+                    cursor[0, 0, 1] = curPiece;cursor[1, 0, 1] = curPiece; 
+                    break;
+                case 6:
+                    cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece; 
+                    cursor[0, 0, 1] = curPiece;cursor[0, 1, 1] = curPiece; 
+                    break;
+                case 7:
+                    cursor[0, 0, 0] = curPiece; cursor[1, 0, 0] = curPiece;
+                    cursor[0, 1, 0] = curPiece;cursor[0, 0, 1] = curPiece; 
+                    break;
             }
         }
-        static void Move(int x, int y, int z)
+        //Parçanın boyutunu bulmak için ekstradan böyle bir fonksiyon oluşturdum 
+        static int PieceMax(int axis)   // 0 = x, 1 = y, 2 = z
         {
-            int[,,] tempBoard = new int[5, 5, 5];
-
-            for (int i = 0; i < 5; i++)
-            {
-                for (int j = 0; j < 5; j++)
-                {
-                    for (int k = 0; k < 5; k++)
-                    {
-                        if (board[i, j, k] != 0)
+            int max = 0;
+            for (int x = 0; x < 3; x++)
+                for (int y = 0; y < 3; y++)
+                    for (int z = 0; z < 3; z++)
+                        if (cursor[x, y, z] != 0)
                         {
-                            if (i + x < 0 || i + x >= 5 || j + y < 0 || j + y >= 5 || k + z < 0 || k + z >= 5)
+                            int v;
+                            if (axis == 0)
                             {
-                                return; // sınır dışına çıkmayı engeller.
+                                v = x;
                             }
+                            else if (axis == 1)
+                            {
+                                v = y;
+                            }
+                            else
+                            {
+                                v = z;
+                            }
+                            if (v > max) 
+                                max = v;
                         }
-                        if (board[i, j, k] != 0)
-                        {
-                            tempBoard[i + x, j + y, k + z] = board[i, j, k];
-                        }
+            return max;
+        }
+
+        static void Move(int dx, int dy, int dz)
+        {
+            int nx = cx + dx, ny = cy + dy, nz = cz + dz;   // gidilmek istenen yeni hücre
+
+            // Cursorın orijini Board içinde kalmalı (0-4) parçanın kalanı taşabilir
+            if (nx < 0 || nx + PieceMax(0) >= board.GetLength(0)) return;
+
+            if (ny < 0 || ny + PieceMax(1) >= board.GetLength(1)) return;
+            
+            if (nz < 0 || nz + PieceMax(2) >= board.GetLength(2)) return;
+
+            cx = nx; cy = ny; cz = nz;
+        }
+        static void BuildView()
+        {
+            // 1) Boardu viewa kopyala 
+            for (int x = 0; x < board.GetLength(0); x++)
+            {
+                for (int y = 0; y < board.GetLength(1); y++)
+                {
+                    for (int z = 0; z < board.GetLength(2); z++)
+                    {
+                        view[x, y, z] = board[x, y, z];
                     }
                 }
             }
 
-            board = tempBoard;
-            Console.Clear();
+            // 2) Cursor küplerini cx cy cz kadar kaydırıp üstüne yaz
+            for (int x = 0; x < cursor.GetLength(0); x++)
+            {
+                for (int y = 0; y < cursor.GetLength(1); y++)
+                {
+                    for (int z = 0; z < cursor.GetLength(2); z++)
+                    {
+                        if (cursor[x, y, z] != 0)
+                        {
+                            int bx = cx + x, by = cy + y, bz = cz + z;   // küpün Boarddaki yeri
 
+                            bool inside = bx < view.GetLength(0) && by < view.GetLength(1) && bz < view.GetLength(2);
+                            if (inside)
+                            {
+                                if (view[bx, by, bz] != 0) view[bx, by, bz] = -1;   // çakışma
+                                else view[bx, by, bz] = cursor[x, y, z];            // boş yer
+                            }
+                            // inside değilse küp Board dışında çizilmez
+                        }
+                    }
+                }
+            }
         }
 
         static void Place()
         {
-            
+
         }
 
         static void Delete()
         {
-           
+
         }
 
-        static int colorMode = 0; // 0 = kat, 1 = parça
+        static int colorMode = 0; // 0 = kat 1 = parça
         static bool ButtonProcess(ConsoleKey button)
         {
             switch (button)
             {
                 case ConsoleKey.LeftArrow: Move(-1, 0, 0); break;
-                case ConsoleKey.RightArrow: Move(1, 0, 0);break;
-                case ConsoleKey.UpArrow: Move(0, 1, 0);  break;
-                case ConsoleKey.DownArrow: Move(0, -1, 0);  break;
-                case ConsoleKey.P: Move(0, 0, 1);  break;
-                case ConsoleKey.L:  Move(0, 0, -1);  break;
-                case ConsoleKey.Spacebar: Place();  break;
-                case ConsoleKey.Delete: Delete();  break;
-                case ConsoleKey.O:  ChangeCurrentPiece(1);  break;
+                case ConsoleKey.RightArrow: Move(1, 0, 0); break;
+                case ConsoleKey.UpArrow: Move(0, 1, 0); break;
+                case ConsoleKey.DownArrow: Move(0, -1, 0); break;
+                case ConsoleKey.P: Move(0, 0, 1); break;
+                case ConsoleKey.L: Move(0, 0, -1); break;
+                case ConsoleKey.Spacebar: Place(); break;
+                case ConsoleKey.Delete: Delete(); break;
+                case ConsoleKey.O: ChangeCurrentPiece(1); break;
                 case ConsoleKey.K: ChangeCurrentPiece(-1); break;
                 case ConsoleKey.D5: colorMode = 1 - colorMode; break;
                 case ConsoleKey.NumPad5: colorMode = 1 - colorMode; break;
-                case ConsoleKey.D9: curPieceX = 0; curPieceY = 0; break;
-                case ConsoleKey.NumPad9: curPieceX = 0; curPieceY = 0; break;
+                case ConsoleKey.D9: cx = 0; cy = 0; cz = 0; break;
+                case ConsoleKey.NumPad9: cx = 0; cy = 0; cz = 0; break;
                 case ConsoleKey.Escape: return false;
             }
             return true;
         }
 
-            static void Color(int a) // 7 ye bölümünden kalana göre renk ataması içine pieceNumber atılacak.
+        static void Color(int a) // 7 ye bölümünden kalana göre renk ataması içine pieceNumber atılacak.
         {
-            switch(a % 7)
+            switch (a % 7)
             {
                 case 1: Console.ForegroundColor = ConsoleColor.White; break;
                 case 2: Console.ForegroundColor = ConsoleColor.Yellow; break;
@@ -342,8 +422,8 @@ namespace pbl2_deneme
                 case 0: Console.ForegroundColor = ConsoleColor.DarkGray; break;
             }
         }
-        
-        static void Cube(int a,int x,int y) // 1 küp x te 9 birim y de 6 birim kaplıyor.
+
+        static void Cube(int a, int x, int y) // 1 küp x te 9 birim y de 6 birim kaplıyor.
         {
             Console.SetCursorPosition(x + 2, y - 5);
             Color(a);
@@ -352,15 +432,15 @@ namespace pbl2_deneme
             Console.SetCursorPosition(x + 1, y - 4);
             Color(a);
             Console.WriteLine("/     /|");
-            Console.SetCursorPosition(x , y - 3);
+            Console.SetCursorPosition(x, y - 3);
             Color(a);
             Console.WriteLine("+-----+ |");
             Console.SetCursorPosition(x, y - 2);
             Color(a);
-            Console.WriteLine("| {0} {0} | +" , a);
+            Console.WriteLine("| {0} {0} | +", a);
             Console.SetCursorPosition(x, y - 1);
             Color(a);
-            Console.WriteLine("| {0} {0} |/" , a);
+            Console.WriteLine("| {0} {0} |/", a);
             Console.SetCursorPosition(x, y);
             Color(a);
             Console.WriteLine("+-----+");
@@ -369,11 +449,14 @@ namespace pbl2_deneme
         {
             Console.WindowWidth = 140;
             Console.WindowHeight = 58;
-            
+
             Console.CursorVisible = false;
-            
+            Pieces();
+
             while (true)
             {
+                Console.Clear();   // her turda ekranı temizle 
+                BuildView();       // board  cursor birleşik görünümü hazırla
                 Console.SetCursorPosition(0, 29);
                 Console.Write("=======================================================================================================================================");
 
@@ -427,14 +510,14 @@ namespace pbl2_deneme
 
 
 
-
+                //////////////////
 
 
 
 
 
             }
-
+            
 
             Console.ReadLine();
         }

@@ -234,9 +234,23 @@ namespace cubes
             }
             static void KeepInside()
             {
-                cx = Math.Min(cx, board.GetLength(0) - 1 - PieceMax(0));
-                cy = Math.Min(cy, board.GetLength(1) - 1 - PieceMax(1));
-                cz = Math.Min(cz, board.GetLength(2) - 1 - PieceMax(2));
+                int maxX = board.GetLength(0) - 1 - PieceMax(0);
+                if (cx > maxX)
+                {
+                    cx = maxX;
+                }
+                int maxY = board.GetLength(1) - 1 - PieceMax(1);
+                if (cy > maxY)
+                {
+                    cy = maxY;
+                }
+
+
+                int maxZ = board.GetLength(2) - 1 - PieceMax(2);
+                if (cz > maxZ)
+                {
+                    cz = maxZ;
+                }
             }
 
             static void ChangeCurrentPiece(int direction)

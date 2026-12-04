@@ -501,6 +501,7 @@ namespace cubes
             {
                 switch (a % 7)
                 {
+                    case -1: Console.ForegroundColor = ConsoleColor.Red; break;
                     case 1: Console.ForegroundColor = ConsoleColor.White; break;
                     case 2: Console.ForegroundColor = ConsoleColor.Yellow; break;
                     case 3: Console.ForegroundColor = ConsoleColor.Green; break;
